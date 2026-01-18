@@ -38,7 +38,7 @@ pip install -r requirements.txt
 ### Run (Logic Mode)
 
 ```bash
-python gradio_app.py
+python app.py
 ```
 
 > Note: The Gradio interface is optional and intended for experimentation.
@@ -50,7 +50,7 @@ python gradio_app.py
 
 ```
 DatasetCleaner/
-├── gradio_app.py        # Optional UI
+├── app.py       
 ├── requirements.txt
 ├── README.md
 ├── setup.py
