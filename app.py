@@ -282,7 +282,7 @@ def update_bar_chart(column):
     return create_bar_chart(analyzer, column)
 
 # Create Gradio interface
-with gr.Blocks(title="Dataset Cleaner & Insights Generator", theme=gr.themes.Soft()) as app:
+with gr.Blocks(title="Dataset Cleaner & Insights Generator") as app:
     gr.Markdown("""
     # 🔥 Dataset Cleaner & Insights Generator
     
@@ -332,9 +332,34 @@ with gr.Blocks(title="Dataset Cleaner & Insights Generator", theme=gr.themes.Sof
                     )
                     bar_chart_plot = gr.Plot()
     
+    def update_dropdowns_and_process(file):
+        """Process file and update dropdown choices."""
+        if file is None:
+            return "Please upload a CSV file.", "", "", "", [], [], gr.update(choices=[], value=None), gr.update(choices=[], value=None)
+        
+        # Load dataset
+        success, message = analyzer.load_dataset(file.name)
+        
+        if not success:
+            return message, "", "", "", [], [], gr.update(choices=[], value=None), gr.update(choices=[], value=None)
+        
+        # Generate all analyses
+        overview = analyzer.get_dataset_overview()
+        missing_analysis = analyzer.analyze_missing_values()
+        cleaning_suggestions = analyzer.generate_cleaning_suggestions()
+        summary_stats = analyzer.generate_summary_statistics()
+        
+        # Get column options for dropdowns
+        numeric_cols, categorical_cols = analyzer.get_column_options()
+        
+        return (message, overview, missing_analysis, cleaning_suggestions, summary_stats, 
+                numeric_cols, categorical_cols,
+                gr.update(choices=numeric_cols, value=numeric_cols[0] if numeric_cols else None),
+                gr.update(choices=categorical_cols, value=categorical_cols[0] if categorical_cols else None))
+
     # Event handlers
     file_input.change(
-        fn=process_file,
+        fn=update_dropdowns_and_process,
         inputs=[file_input],
         outputs=[
             status_output,
@@ -342,6 +367,8 @@ with gr.Blocks(title="Dataset Cleaner & Insights Generator", theme=gr.themes.Sof
             missing_output,
             cleaning_output,
             stats_output,
+            numeric_dropdown,
+            categorical_dropdown,
             numeric_dropdown,
             categorical_dropdown
         ]
@@ -360,4 +387,4 @@ with gr.Blocks(title="Dataset Cleaner & Insights Generator", theme=gr.themes.Sof
     )
 
 if __name__ == "__main__":
-    app.launch()
+    app.launch(theme=gr.themes.Soft())
